@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>__TITLE__</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(circle at 85% -20%,#3a3147,transparent 64%),#101118;color:#f6f3f9;margin:0;font:16px/1.5 system-ui,sans-serif;min-height:100vh}main{max-width:820px;padding:7vh 24px;margin:auto}header,form,li,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}header{color:#bcdfee;font-size:13px;letter-spacing:.18em}h1{font-size:clamp(35px,6vw,60px);letter-spacing:-.05em;line-height:1.12}strong{font-size:21px;color:#ffd2e9}input,textarea,button{font:inherit;border:1px solid #484956;padding:12px 16px;border-radius:10px;background:#181b26;color:#fff}input,textarea{min-width:0;flex:1 1 160px}button{cursor:pointer}button:hover{border-color:pink}form button{background:#f8d1df;color:#211927;font-weight:650}ul{padding:0}li{padding:16px 0;border-bottom:1px solid #383744}li span{flex:1;overflow-wrap:anywhere;white-space:pre-wrap}li.done span{text-decoration:line-through;opacity:.6}li button{padding:5px 11px}footer,p{color:#bbbdcc}footer{margin-top:35px;font-size:14px}#cost{max-width:145px}[hidden]{display:none}
+</style>
+<main><header><b>MIRT / __KIND__</b><time></time></header>
+<h1>__TITLE__</h1><p id="hint"></p>
+<form><textarea aria-label="Entry" maxlength="2000" required rows="2" placeholder="Type here"></textarea>
+<input id="cost" aria-label="Amount" type="number" min="0" max="99999999" step=".01" hidden><button>Add entry</button></form>
+<ul></ul><strong></strong>
+<footer><span id="local"></span><button id="save">Export JSON</button><button id="load">Import JSON</button><input id="open" hidden type="file" accept=".json"></footer></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),kind='__KIND__', key='mirt-__ID__',cash=kind==='EXPENSES',todo=kind==='TASKS';
+let data=[];
+$('time').textContent=new Date().toLocaleDateString();
+$('#hint').textContent=cash?'Record spending in one currency.':todo?'Mark items done as you work.':'Save your ideas, links and meeting notes.';
+$('#cost').hidden=!cash;$('#cost').required=cash;
+function valid(x){return Array.isArray(x)&&x.length<=10000&&x.every(r=>r&&typeof r.text==='string'&&r.text.length<=2000&&typeof r.done==='boolean'&&Number.isSafeInteger(r.cents)&&r.cents>=0&&r.cents<=9999999900);}
+try{const old=JSON.parse(localStorage.getItem(key));if(valid(old))data=old;}catch{}
+function draw(){
+ const list=$('ul');list.replaceChildren();
+ data.forEach((r,i)=>{
+ const line=document.createElement('li'),item=document.createElement('span');
+ item.textContent=r.text;line.append(item);line.classList.toggle('done',todo&&r.done);
+ function action(name,fn){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{fn();draw()};line.append(b)}
+ if(todo)action(r.done?'Reopen':'Done',()=>r.done=!r.done);
+ if(cash){const n=document.createElement('b');n.textContent=(r.cents/100).toFixed(2);line.append(n)}
+ action('Remove',()=>{if(confirm('Remove this entry?'))data.splice(i,1)});list.append(line)
+ });
+ $('strong').textContent=cash?'Total  '+(data.reduce((a,b)=>a+b.cents,0)/100).toFixed(2):todo?data.filter(r=>r.done).length+' / '+data.length+' done':data.length+' notes';
+ try{localStorage.setItem(key,JSON.stringify(data));$('#local').textContent='Saved in this browser. Export a backup.'}catch{$('#local').textContent='Storage unavailable. Export before closing.'}
+}
+$('form').onsubmit=e=>{e.preventDefault();const text=$('textarea').value.trim();if(!text||data.length>=10000)return;data.unshift({text,done:false,cents:cash?Math.round(Number($('#cost').value)*100):0});e.target.reset();draw()};
+$('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=kind+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('#load').onclick=()=>$('#open').click();
+$('#open').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>25000000)throw Error();const entries=JSON.parse(await f.text());if(!valid(entries))throw Error();if(confirm('Replace current entries with this backup?')){data=entries;draw()}}catch{alert('Invalid or oversized backup.')}finally{e.target.value=''}};
+draw();
+</script></html>

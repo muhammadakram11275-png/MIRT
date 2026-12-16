@@ -1,0 +1,33 @@
+MIRT local build verification
+
+main d8bfa36392c0fb47842a434cdd5c32fe2600a0448dc681feb0674856f293c93c 0008fcd9306c25c70412a0c079aeda4612d8d3198a006562e07d376e6b8ba9ea
+test cd4cfd55b4b7ba56bc250dfd9b3d624255fd43bd94092e36214e3462290bdf7e 000b214ee4d0689e0f9b3d3b10834644b86f0e36b3480fbc0072c2d9746ec93b
+testnet4 8bb0d8945cc784a1526f82ee12c97f771b1d773ee4bc37592b79451483f8c6d5 0003fb5110a58085c917ab7deaa09daba1215185cb2be0ad668ec478c094cc6d
+signet a3e1509e46487cdfbe1db97b33e7eaca9c0667025796f48efc7f6f361fc12666 000c9e834d77f94587ff4ba0b3aa4b3d328349d895f1109a7d89b61d6b06bf45
+regtest df96f91c048da0bbc7150ce201e0a5040261c2b0f5349e4dfea5c48c2d0282e3 0e0fe07bfb39ed395d8d363145fd20da6ffd2ae32a32137e8f27b655152e24c4
+Founder UNBOUND
+Passed: 102 serialized regtest blocks, Argon2id, SHA256d, coinbase, SegWit, signature and split amounts.
+Test transaction c440108970b4999ff707a38590b4519620bffc5d9b1e3d6d72824343fbb6823e
+EXPENSES add, store, remove passed
+TASKS add, store, remove passed
+NOTES add, store, remove passed
+main d8bfa36392c0fb47842a434cdd5c32fe2600a0448dc681feb0674856f293c93c
+test cd4cfd55b4b7ba56bc250dfd9b3d624255fd43bd94092e36214e3462290bdf7e
+testnet4 8bb0d8945cc784a1526f82ee12c97f771b1d773ee4bc37592b79451483f8c6d5
+signet a3e1509e46487cdfbe1db97b33e7eaca9c0667025796f48efc7f6f361fc12666
+regtest df96f91c048da0bbc7150ce201e0a5040261c2b0f5349e4dfea5c48c2d0282e3
+Checked five headers, cap, phase boundaries, Qt resources and build targets. Founder UNBOUND
+Run node mirt/genesis.cjs --check separately for Argon2id recomputation.
+Free and paid Work format checks passed.
+Verified 102 regtest block proofs, links and witness commitments, one signed split transaction and negative controls.
+Tip aed68bc23e16d9aeb60a43fedb3c826450104dd74d6b9aef2b4388f2988dda00 
+Transaction c440108970b4999ff707a38590b4519620bffc5d9b1e3d6d72824343fbb6823e
+Offline verification complete. No C++ node was started.
+Compiling MIRT Desktop and offline Work...
+Compiling the per-user Desktop installer...
+Desktop, UI and installer tests passed. Output in dist\Desktop.
+
+The local HTTP protocol test used a loopback server. No paid model, account or external endpoint was used.
+No C++ wallet, live network or public coin was built or launched in this verification.
+The regtest results are offline protocol tests. The compiled-node replay, node-to-node and GUI wallet tests are pending.
+The local build and desktop executables have no code-signing certificate.
